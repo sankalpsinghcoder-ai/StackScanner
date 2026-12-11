@@ -5,7 +5,7 @@ import pkg from '../package.json';
 import { loadFolders, resolveFolder } from './config';
 import { printFolderReport, printOverview, saveReports, shouldFail } from './report';
 import { scanFolder } from './runner';
-import { checkTools } from './tools';
+import { addBinToPath, canInstall, checkTools, installMissing } from './tools';
 import type { FolderResult, Mode, Severity, UniversalChoice } from './types';
 import { SEVERITY_ORDER } from './types';
 import { errMsg, trunc } from './util';

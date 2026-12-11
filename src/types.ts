@@ -3,7 +3,7 @@ export const SEVERITY_ORDER: Severity[] = ['critical', 'high', 'medium', 'low', 
 
 export type Mode = 'updates' | 'vulns' | 'both';
 export type BumpType = 'major' | 'minor' | 'patch' | 'unknown';
-export type EcosystemId = 'npm' | 'pip' | 'go' | 'cargo' | 'composer';
+export type EcosystemId = string;
 
 export interface OutdatedItem {
   /** project directory relative to the scanned root ('.' = root itself) */

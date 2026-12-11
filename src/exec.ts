@@ -63,3 +63,7 @@ export async function fileExists(p: string): Promise<boolean> {
     return false;
   }
 }
+
+export function clearToolCache(): void {
+  cache.clear();
+}

@@ -18,7 +18,11 @@
     "dev": "tsx src/index.ts",
     "build": "tsup",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "gen": "node scripts/gen-adapters.mjs",
+    "prebuild": "npm run gen",
+    "predev": "npm run gen",
+    "pretypecheck": "npm run gen",
   },
   "license": "MIT",
   "dependencies": {
