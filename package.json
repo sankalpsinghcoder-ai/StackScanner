@@ -22,7 +22,7 @@
     "gen": "node scripts/gen-adapters.mjs",
     "prebuild": "npm run gen",
     "predev": "npm run gen",
-    "pretypecheck": "npm run gen",
+    "pretypecheck": "npm run gen"
   },
   "license": "MIT",
   "dependencies": {

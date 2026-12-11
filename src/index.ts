@@ -9,6 +9,7 @@ import { addBinToPath, canInstall, checkTools, installMissing } from './tools';
 import type { FolderResult, Mode, Severity, UniversalChoice } from './types';
 import { SEVERITY_ORDER } from './types';
 import { errMsg, trunc } from './util';
+import { printSystem, saveSystem, scanSystem, type SystemResult } from './system';
 
 interface Opts {
   file: string;
@@ -21,6 +22,8 @@ interface Opts {
   out: string;
   save: boolean;
   full?: boolean;
+  install: boolean;
+  system: boolean;
 }
 
 function bail(msg: string): never {
@@ -52,6 +55,8 @@ async function main(): Promise<void> {
     .option('--out <dir>', 'folder for saved reports', 'reports')
     .option('--no-save', 'do not write report files')
     .option('--full', 'show every row instead of the first 20 per table')
+    .option('--no-install', 'do not auto-install missing helper tools')
+    .option('--no-system', 'skip the check of databases / apps installed on this computer')
     .parse();
   const o = program.opts<Opts>();
 
@@ -134,7 +139,15 @@ async function main(): Promise<void> {
   }
 
   // ---- 3. tools -----------------------------------------------------------
-  const tools = await checkTools(mode);
+  addBinToPath();
+  let tools = await checkTools(mode);
+  if (o.install && tools.some((t) => !t.ok && canInstall(t.label))) {
+    const s = p.spinner();
+    s.start('Installing missing tools');
+    await installMissing(tools, (m) => s.message(m));
+    s.stop('Tool install finished');
+    tools = await checkTools(mode);
+  }
   p.note(
     tools
       .map((t) => (t.ok ? `${pc.green('✔')} ${t.label}` : `${pc.yellow('✖')} ${t.label} ${pc.dim('- ' + t.hint)}`))
@@ -173,10 +186,26 @@ async function main(): Promise<void> {
 
   printOverview(results, mode);
 
+  let sys: SystemResult | undefined;
+  if (o.system) {
+    const s = p.spinner();
+    s.start('Checking databases and applications on this computer');
+    try {
+      sys = await scanSystem((m) => s.message(m));
+      s.stop('Computer check done');
+      printSystem(sys);
+    } catch (e) {
+      s.stop(pc.red('Computer check failed'));
+      p.log.error(errMsg(e));
+    }
+  }
+
   // ---- 5. save ------------------------------------------------------------
   if (o.save && results.length) {
     try {
       const files = await saveReports(results, mode, o.out);
+      if (sys) files.push(await saveSystem(sys, o.out));
+      if (sys) files.push(await saveSystem(sys, o.out));
       p.log.info(`Reports saved:\n  ${files.join('\n  ')}`);
     } catch (e) {
       p.log.warn(`Could not save reports: ${errMsg(e)}`);
