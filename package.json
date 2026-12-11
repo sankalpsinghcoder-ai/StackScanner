@@ -1,0 +1,37 @@
+{
+  "name": "depwatch",
+  "version": "0.1.0",
+  "description": "Interactive CLI that checks many project folders for outdated dependencies and known vulnerabilities",
+  "type": "module",
+  "bin": {
+    "depwatch": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "folders.example.txt",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "cli-table3": "^0.6.5",
+    "commander": "^15.1.0",
+    "execa": "^10.2.1",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,9 @@
+# Windows examples:
+# C:\Users\you\projects\my-app
+# D:\work\client-sites
+# "C:\Users\you\Documents\My Projects\shop"
+# %USERPROFILE%\code
+#
+# macOS / Linux examples:
+# ~/projects/my-app
+# /srv/apps
