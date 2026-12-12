@@ -1,15 +1,16 @@
 {
-  "name": "depwatch",
+  "name": "stackscan",
   "version": "0.1.0",
   "description": "Interactive CLI that checks many project folders for outdated dependencies and known vulnerabilities",
   "type": "module",
   "bin": {
-    "depwatch": "dist/index.js"
+    "stackscan": "dist/index.js"
   },
   "files": [
     "dist",
-    "folders.example.txt",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=18.19"
@@ -24,7 +25,14 @@
     "predev": "npm run gen",
     "pretypecheck": "npm run gen"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
+  "author": "Sankalp Singh (https://github.com/sankalpsinghcoder-ai)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sankalpsinghcoder-ai/StackScanner.git"
+  },
+  "homepage": "https://github.com/sankalpsinghcoder-ai/StackScanner#readme",
+  "bugs": "https://github.com/sankalpsinghcoder-ai/StackScanner/issues",
   "dependencies": {
     "@clack/prompts": "^1.9.0",
     "cli-table3": "^0.6.5",
