@@ -19,7 +19,7 @@ Created by **Sankalp Singh** ([@sankalpsinghcoder-ai](https://github.com/sankalp
 - [Set up your folder list](#set-up-your-folder-list)
 - [How to use](#how-to-use)
 - [What it checks](#what-it-checks)
-- [Helper tools (installed automatically)](#helper-tools-installed-automatically)
+- [Deeper scan with extra tools (optional)](#deeper-scan-with-extra-tools-optional)
 - [Checking your computer (databases and apps)](#checking-your-computer-databases-and-apps)
 - [Reading the results](#reading-the-results)
 - [Troubleshooting](#troubleshooting)
@@ -43,7 +43,7 @@ StackScanner is a command-line tool that checks three things:
 
 You write the folders you care about in a text file. StackScanner checks them all and shows the result in easy tables.
 
-StackScanner **does not edit your project files**. It only reports. It writes its own report files, and by default it may download helper tools onto your computer (see [Helper tools](#helper-tools-installed-automatically); you can turn this off).
+StackScanner **does not edit your project files**. It only reports. It writes its own report files. Only if you say yes to the optional deeper scan at the end of a run, it may download helper tools onto your computer (see [Deeper scan with extra tools](#deeper-scan-with-extra-tools-optional)).
 
 ![SSMain](./ssmain.png)
 
@@ -55,7 +55,7 @@ StackScanner **does not edit your project files**. It only reports. It writes it
 - Pick where to check: **one folder**, **many folders**, or **all folders** from your list.
 - Give it a parent folder and it finds every project inside automatically.
 - Works with Node.js, Python, Go, Rust and PHP projects.
-- Missing helper tools (OSV-Scanner, pip-audit and others) are installed for you automatically, if you allow it.
+- At the end of a run you can choose an optional **deeper scan** with extra tools (OSV-Scanner, Trivy, pip-audit). Missing tools are installed for you, but only if you say yes.
 - Checks database servers, runtimes and installed applications on your computer.
 - Shows colored tables, sorted from most serious to least serious.
 - Saves a full report as **JSON** and **Markdown** after every run.
@@ -156,7 +156,7 @@ The first time, it creates an example `folders.txt` file and stops. Open `folder
 stackscan
 ```
 
-Use the arrow keys and Enter to choose what to check. Results appear in the terminal, and reports are saved in the `reports` folder. All the options are explained in [How to use](#how-to-use).
+Use the arrow keys and Enter to choose what to check. Results appear in the terminal, and reports are saved in the `reports` folder. At the very end it asks if you want the optional [deeper scan](#deeper-scan-with-extra-tools-optional); press Enter to skip it. All the options are explained in [How to use](#how-to-use).
 
 ### Updating later
 
@@ -208,11 +208,11 @@ Use the arrow keys and Enter:
    (For multiple, press **Space** to tick folders, then **Enter**.)
 3. Wait for the scan. Results appear in the terminal.
 4. Reports are saved in a `reports` folder.
+5. At the very end, StackScanner asks if you want a **deeper vulnerability scan** with extra tools. Press **Enter** (No) to finish. Choose **Yes** only if you accept that it takes more time and may download tools first. The deeper results are saved as a second report.
 
 ![mainmenu](./mainmenu.png)
-
 ![foldermenu](./foldermenu.png)
-
+![firstscan](./firstscan.png)
 
 ### Quick mode (no questions)
 
@@ -222,6 +222,8 @@ stackscan -m vulns -d C:\code\shop C:\code\api
 stackscan -m updates -f D:\lists\my-folders.txt
 stackscan -m vulns -a --fail-on high
 stackscan -m both -a --no-install --no-system
+stackscan -m vulns -a --deep
+stackscan -m both -a --no-deep
 ```
 
 ### All options
@@ -233,17 +235,20 @@ stackscan -m both -a --no-install --no-system
 | `-a, --all` | Use every folder in the file |
 | `-d, --dir <paths...>` | Check these folders instead of the file |
 | `--depth <number>` | How deep to look for projects inside a folder. Default: 4 |
-| `--scanner <name>` | Vulnerability scanner: `auto`, `osv`, `trivy`, `both` or `none`. Default: `auto` |
+| `--scanner <name>` | Scanner used in the deeper scan: `auto`, `osv`, `trivy`, `both` or `none`. Default: `auto` |
 | `--fail-on <level>` | Exit with an error code if a vulnerability of this level or worse is found (`critical`, `high`, `medium`, `low`) |
 | `--out <folder>` | Where to save reports. Default: `reports` |
 | `--no-save` | Do not save report files |
-| `--no-install` | Do not download or install any helper tools |
+| `--deep` | Run the deeper scan at the end without asking |
+| `--no-deep` | Skip the deeper scan and do not ask |
+| `--no-install` | In the deeper scan, do not download or install any tools (only tools you already have are used) |
 | `--no-system` | Skip the check of databases and applications on this computer |
+| `--no-logo` | Do not show the StackScanner logo at the start |
 | `--full` | Show all rows. By default each table shows the first 20 |
 | `-V, --version` | Show the version |
 | `-h, --help` | Show help |
 
-`--fail-on` is useful for scheduled jobs. For example, with Windows Task Scheduler you can run StackScanner every week and be told when something serious appears.
+`--fail-on` is useful for scheduled jobs. For example, with Windows Task Scheduler you can run StackScanner every week and be told when something serious appears. When no terminal is attached (for example in a scheduled job), StackScanner never asks the deeper-scan question; use `--deep` if you want it.
 
 ---
 
@@ -252,35 +257,40 @@ stackscan -m both -a --no-install --no-system
 | Language | Found by | Updates check | Vulnerability check |
 |---|---|---|---|
 | Node.js | `package.json` | `npm outdated` | `npm audit` (needs `package-lock.json`) |
-| Python | `requirements.txt` | Compares pinned versions (`==`) with PyPI | `pip-audit` |
-| Go | `go.mod` | `go list -u -m` | OSV-Scanner or Trivy |
+| Python | `requirements.txt` | Compares pinned versions (`==`) with PyPI | `pip-audit` (if installed, or in the deeper scan) |
+| Go | `go.mod` | `go list -u -m` | OSV-Scanner or Trivy (deeper scan) |
 | Rust | `Cargo.toml` | `cargo outdated` | `cargo audit` |
 | PHP | `composer.json` | `composer outdated` | `composer audit` |
 
-On top of that, **OSV-Scanner** or **Trivy** scan every lock file they understand (yarn, pnpm, Poetry, Pipfile, Gemfile, Maven and more). Results from all tools are merged, and the same problem is never shown twice.
+The normal scan uses only the programs already on your computer. If a project needs a tool that is missing, it is marked **"could NOT be scanned"** instead of "all clear".
+
+In the optional [deeper scan](#deeper-scan-with-extra-tools-optional), **OSV-Scanner** or **Trivy** scan every lock file they understand (yarn, pnpm, Poetry, Pipfile, Gemfile, Maven and more). Results from all tools are merged, and the same problem is never shown twice.
 
 ---
 
-## Helper tools (installed automatically)
+## Deeper scan with extra tools (optional)
 
-StackScanner tells you at the start which helper tools it found. If some are missing, it tries to install them for you, so you do not have to.
+The normal scan uses only what is already on your computer, so it starts right away and downloads nothing. After all reports are done and saved, StackScanner asks if you want a **deeper vulnerability scan** with extra tools.
+
+- **No** (the default, just press Enter): StackScanner ends.
+- **Yes**: it installs the missing tools (with a progress bar for each), scans for vulnerabilities again, shows the results and saves them as a second report. **This takes more time.** The first time Trivy runs it also downloads its security database, which can take a few more minutes.
 
 | Tool | Why | How StackScanner gets it |
 |---|---|---|
-| **OSV-Scanner** (best choice) | Scans many kinds of lock files in one go | Downloaded from the official GitHub releases into `~/.stackscan/bin` |
-| **Trivy** (alternative) | Same idea, also scans more kinds of files | Installed with `winget`, `scoop`, `choco` or `brew` if available |
+| **OSV-Scanner** (best choice) | Scans many kinds of lock files in one go | Downloaded from the official GitHub releases into its own folder: `%LOCALAPPDATA%\stackscan\bin` on Windows, `~/.stackscan/bin` on macOS and Linux |
+| **Trivy** (alternative, used only if OSV-Scanner is missing) | Same idea, also scans more kinds of files | Downloaded from the official GitHub releases into the same folder |
 | **pip-audit** | Python vulnerability scan | Installed with `pipx` or `pip install --user` |
-| **cargo-audit**, **cargo-outdated** | Rust checks | Installed with `cargo install` (only if Cargo is already installed) |
+| **cargo-audit** | Rust vulnerability scan | Installed with `cargo install` (only if Cargo is already installed and you have Rust projects) |
 
 Things to know:
 
+- Downloads show a real progress bar with a percentage. `pip` and `cargo` installs cannot report a percentage, so they show a moving bar and the seconds that have passed.
 - Language tools such as Node.js, Go, Cargo and Composer are **not** installed for you. If you do not have them, projects in that language are skipped, and you are told.
-- If an install fails, StackScanner carries on and shows a warning instead of stopping.
+- If an install fails, StackScanner shows the reason, carries on, and uses the tools it has.
 - Downloaded programs come from third parties. See [Security and privacy](#security-and-privacy).
-- **Do not want any downloads?** Run with `--no-install`.
+- **Do not want any downloads?** Answer **No**, or run with `--no-deep`. To run the deeper scan with only the tools you already have, use `--no-install`.
 
-![firstscan](./firstscan.png)
-
+> **[image here]** – Screenshot of the end-of-run question and the install progress bars.
 
 ---
 
@@ -299,6 +309,8 @@ Important limits of this check:
 
 Skip this step with `--no-system`.
 
+> **[image here]** – Screenshot of the "This computer" table.
+
 ---
 
 ## Reading the results
@@ -316,6 +328,8 @@ Skip this step with `--no-system`.
 **Computer check status:** `ok` (supported and up to date), `update` (a newer patch exists), `eol` (no longer supported), `unknown` (could not be checked).
 
 **Warnings.** A yellow `?` or `!` line means some part could not be scanned. Read it, because the list may be incomplete.
+
+> **[image here]** – Screenshot of the saved Markdown report opened in an editor.
 
 ---
 
@@ -347,13 +361,13 @@ That is normal on the first run. Open the file, add your folders, and run again.
 Check the path is correct. Try a bigger `--depth`, or point to the project folder itself.
 
 **A project is marked "could NOT be scanned"**
-A helper tool is missing or failed. Run again without `--no-install`, or install OSV-Scanner (or Trivy), and `pip-audit` for Python, yourself. For npm projects, make sure a `package-lock.json` exists.
+That project needs a tool you do not have yet. Answer **Yes** to the deeper scan at the end (or run with `--deep`), or install OSV-Scanner (or Trivy), and `pip-audit` for Python, yourself. For npm projects, make sure a `package-lock.json` exists.
 
 **"(not installed)" in the Current column**
 The project has no `node_modules` folder. Run `npm install` in that project for exact versions.
 
 **A tool could not be installed automatically**
-Some computers block downloads or need administrator rights. Install the tool by hand from its official website, or ignore the warning if you do not need that part.
+The message next to the tool shows the reason. Some computers block downloads, or block the folder where the tools are saved (for example Windows Security "Controlled folder access" or an antivirus program), or need administrator rights. Install the tool by hand from its official website, or ignore the warning if you do not need that part.
 
 **Scan is slow**
 Large folders and first-time database downloads take time. Lower `--depth` or check fewer folders.
@@ -364,7 +378,7 @@ Large folders and first-time database downloads take time. Lower `--depth` or ch
 
 - No tool finds every problem. Results depend on online databases that can be incomplete, delayed or wrong.
 - Python update checks read `requirements*.txt` files with pinned (`==`) versions only.
-- Vulnerability scanning of Go projects, yarn and pnpm lock files and many others needs OSV-Scanner or Trivy.
+- Vulnerability scanning of Go projects, yarn and pnpm lock files and many others needs OSV-Scanner or Trivy (the deeper scan).
 - The computer check does not report CVEs and does not see Docker containers or remote servers.
 - The check of installed applications depends on your package manager and can be incomplete.
 - StackScanner does not check your own source code for bugs, secrets, misconfiguration or malware.
@@ -378,7 +392,7 @@ Large folders and first-time database downloads take time. Lower `--depth` or ch
 - **Reads** your project files (such as `package.json`, `package-lock.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `composer.json`) to find packages.
 - **Runs other programs** to do the checks: `npm`, `pip-audit`, `go`, `cargo`, `composer`, `osv-scanner`, `trivy`, `winget`, `brew`, `apt` and similar. Their behaviour is controlled by their makers, not by StackScanner.
 - **Writes** report files into the `reports` folder (or the folder you set with `--out`), and a template `folders.txt` the first time.
-- **Downloads and installs helper tools** unless you use `--no-install`.
+- **Downloads and installs helper tools** only if you choose the deeper scan at the end, and never when you use `--no-install` or `--no-deep`.
 - It does **not** edit, update or delete anything inside your projects.
 
 ### Only scan what you trust
@@ -395,10 +409,10 @@ StackScanner itself has **no analytics or tracking** and does not upload your fi
 | PyPI (`pypi.org`) | Names of packages pinned in your `requirements.txt` |
 | OSV.dev (via OSV-Scanner / `pip-audit`) | Package names and versions |
 | endoflife.date | Names of software products (such as `postgresql`) |
-| GitHub | A download request for OSV-Scanner when it is installed |
+| GitHub | A download request for OSV-Scanner or Trivy when you choose the deeper scan and they are installed |
 | Package managers (`winget`, `brew`, `apt`, `cargo`, `composer`, `go`) | Whatever those tools normally send |
 
-If your package names are secret (for example, private company packages), check what each tool sends before you scan, or use `--no-install --no-system --scanner none` and run only the tools you trust.
+If your package names are secret (for example, private company packages), check what each tool sends before you scan, or use `--no-deep --no-system` and run only the tools you trust.
 
 ### Reports can contain sensitive information
 
@@ -490,6 +504,7 @@ Project layout:
 ```
 src/
   index.ts          menus and command-line options
+  banner.ts         prints the logo
   config.ts         reads folders.txt
   detect.ts         finds projects inside folders
   runner.ts         runs the checks for each folder and merges results
