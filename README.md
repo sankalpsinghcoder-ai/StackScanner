@@ -522,4 +522,5 @@ scripts/
 
 ---
 
+
 **StackScanner** · Created by Sankalp Singh · Copyright © 2026 · Apache License 2.0
