@@ -10,6 +10,7 @@ import type { FolderResult, Mode, Severity, UniversalChoice } from './types';
 import { SEVERITY_ORDER } from './types';
 import { errMsg, trunc } from './util';
 import { printSystem, saveSystem, scanSystem, type SystemResult } from './system';
+import { printLogo } from './banner';
 
 interface Opts {
   file: string;
@@ -24,6 +25,7 @@ interface Opts {
   full?: boolean;
   install: boolean;
   system: boolean;
+  logo: boolean;
 }
 
 function bail(msg: string): never {
@@ -55,6 +57,7 @@ async function main(): Promise<void> {
     .option('--out <dir>', 'folder for saved reports', 'reports')
     .option('--no-save', 'do not write report files')
     .option('--full', 'show every row instead of the first 20 per table')
+    .option('--no-logo', 'do not show the logo')
     .option('--no-install', 'do not auto-install missing helper tools')
     .option('--no-system', 'skip the check of databases / apps installed on this computer')
     .parse();
@@ -66,6 +69,8 @@ async function main(): Promise<void> {
   if (o.failOn && !SEVERITY_ORDER.includes(o.failOn as Severity)) bail('--fail-on must be critical, high, medium or low');
   const depth = Number.parseInt(o.depth, 10);
   if (!Number.isInteger(depth) || depth < 0 || depth > 12) bail('--depth must be a number between 0 and 12');
+
+  if (o.logo) printLogo();
 
   p.intro(`${pc.bgCyan(pc.black(' stackscan '))} ${pc.dim('dependency update & vulnerability checker')}`);
 
