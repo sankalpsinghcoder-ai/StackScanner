@@ -1,0 +1,22 @@
+StackScanner
+Copyright 2026 Sankalp Singh (https://github.com/sankalpsinghcoder-ai)
+Original project: https://github.com/sankalpsinghcoder-ai/StackScanner
+
+This product was created by Sankalp Singh. If you copy, fork, redistribute
+or build on it, the Apache License 2.0 requires you to keep this notice,
+the LICENSE file and the copyright notice, and to mark any files you changed.
+
+This product contains no source code from the helper tools below.
+When enabled, it may download or call these separately licensed programs
+on your computer. Each is governed by its own license:
+
+  - OSV-Scanner (Google)      https://github.com/google/osv-scanner
+  - Trivy (Aqua Security)     https://github.com/aquasecurity/trivy
+  - pip-audit                 https://github.com/pypa/pip-audit
+  - cargo-audit, cargo-outdated (Rust community crates)
+
+It also queries public services: OSV.dev, PyPI, npm, GitHub and endoflife.date.
+Their terms of use apply to that data.
+
+It is built with TypeScript, Node.js, @clack/prompts, commander, execa,
+cli-table3 and picocolors, each under its own license.
