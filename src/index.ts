@@ -5,7 +5,7 @@ import pkg from '../package.json';
 import { loadFolders, resolveFolder } from './config';
 import { printFolderReport, printOverview, saveReports, shouldFail } from './report';
 import { scanFolder } from './runner';
-import { addBinToPath, canInstall, checkTools, installMissing } from './tools';
+import { addBinToPath, canInstall, checkTools, installMissing, type ToolStatus } from './tools';
 import type { FolderResult, Mode, Severity, UniversalChoice } from './types';
 import { SEVERITY_ORDER } from './types';
 import { errMsg, trunc } from './util';
@@ -23,6 +23,7 @@ interface Opts {
   out: string;
   save: boolean;
   full?: boolean;
+  deep?: boolean;
   install: boolean;
   system: boolean;
   logo: boolean;
@@ -57,6 +58,8 @@ async function main(): Promise<void> {
     .option('--out <dir>', 'folder for saved reports', 'reports')
     .option('--no-save', 'do not write report files')
     .option('--full', 'show every row instead of the first 20 per table')
+    .option('--deep', 'also run the deeper scan with extra tools, without asking')
+    .option('--no-deep', 'skip the deeper scan and do not ask')
     .option('--no-logo', 'do not show the logo')
     .option('--no-install', 'do not auto-install missing helper tools')
     .option('--no-system', 'skip the check of databases / apps installed on this computer')
@@ -145,27 +148,16 @@ async function main(): Promise<void> {
 
   // ---- 3. tools -----------------------------------------------------------
   addBinToPath();
-  let tools = await checkTools(mode);
-  if (o.install && tools.some((t) => !t.ok && canInstall(t.label))) {
-    const s = p.spinner();
-    s.start('Installing missing tools');
-    await installMissing(tools, (m) => s.message(m));
-    s.stop('Tool install finished');
-    tools = await checkTools(mode);
-  }
-  p.note(
-    tools
-      .map((t) => (t.ok ? `${pc.green('✔')} ${t.label}` : `${pc.yellow('✖')} ${t.label} ${pc.dim('- ' + t.hint)}`))
-      .join('\n'),
-    'Tools',
-  );
-  const missingUniversal =
-    mode !== 'updates' &&
-    !tools.some((t) => (t.label === 'osv-scanner' || t.label === 'trivy') && t.ok) &&
-    o.scanner !== 'none';
-  if (missingUniversal) {
-    p.log.warn('No universal scanner (osv-scanner / trivy) found: yarn, pnpm, Go and many other lockfiles will not be scanned for vulnerabilities.');
-  }
+  const showTools = (list: ToolStatus[]): void => {
+    p.note(
+      list
+        .map((t) => (t.ok ? `${pc.green('✔')} ${t.label}` : `${pc.yellow('✖')} ${t.label} ${pc.dim('- ' + t.hint)}`))
+        .join('\n'),
+      'Tools',
+    );
+  };
+  // normal scan: only the basic programs are shown; the extra scanners are offered at the very end
+  showTools((await checkTools(mode)).filter((t) => !canInstall(t.label)));
 
   // ---- 4. scan ------------------------------------------------------------
   const results: FolderResult[] = [];
@@ -177,7 +169,7 @@ async function main(): Promise<void> {
       const res = await scanFolder(root, {
         mode,
         depth,
-        universal: o.scanner as UniversalChoice,
+        universal: 'none',
         onProgress: (m) => s.message(trunc(`[${i + 1}/${folders.length}] ${root} - ${m}`, width)),
       });
       s.stop(trunc(`[${i + 1}/${folders.length}] ${root}`, width));
@@ -217,8 +209,68 @@ async function main(): Promise<void> {
     }
   }
 
+  // ---- 6. optional deeper scan with extra tools ---------------------------
+  let finalResults = results;
+  const canAsk = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+  const deepWanted =
+    mode !== 'updates' &&
+    o.scanner !== 'none' &&
+    results.length > 0 &&
+    o.deep !== false &&
+    (o.deep === true ||
+      (canAsk &&
+        ask(
+          await p.confirm({
+            message:
+              'Do you also want a deeper vulnerability scan using extra tools (OSV-Scanner, Trivy...)?\n' +
+              pc.dim('  It may need to download the tools first and will take more time.'),
+            initialValue: false,
+          }),
+        )));
+
+  if (deepWanted) {
+    let dtools = await checkTools('vulns');
+    if (o.install && dtools.some((t) => !t.ok && canInstall(t.label))) {
+      p.log.step('Installing missing tools');
+      const needCargo = results.some((r) => r.projects.some((pr) => pr.ecosystem === 'cargo'));
+      await installMissing(dtools.filter((t) => needCargo || !t.label.startsWith('cargo')));
+      dtools = await checkTools('vulns');
+    }
+    showTools(dtools);
+
+    const deepResults: FolderResult[] = [];
+    for (const [i, root] of folders.entries()) {
+      const s = p.spinner();
+      s.start(trunc(`[${i + 1}/${folders.length}] ${root} - deep scan`, width));
+      try {
+        const res = await scanFolder(root, {
+          mode: 'vulns',
+          depth,
+          universal: o.scanner as UniversalChoice,
+          onProgress: (m) => s.message(trunc(`[${i + 1}/${folders.length}] ${root} - ${m}`, width)),
+        });
+        s.stop(trunc(`[${i + 1}/${folders.length}] ${root}`, width));
+        deepResults.push(res);
+        printFolderReport(res, 'vulns', Boolean(o.full));
+      } catch (e) {
+        s.stop(pc.red(`Failed: ${root}`));
+        p.log.error(errMsg(e));
+      }
+    }
+    printOverview(deepResults, 'vulns');
+    if (o.save && deepResults.length) {
+      try {
+        const files = await saveReports(deepResults, 'vulns', o.out);
+        p.log.info(`Deep scan reports saved:\n  ${files.join('\n  ')}`);
+      } catch (e) {
+        p.log.warn(`Could not save reports: ${errMsg(e)}`);
+      }
+    }
+    if (deepResults.length) finalResults = deepResults;
+  }
+
   p.outro('Done.');
-  if (o.failOn && shouldFail(results, o.failOn as Severity)) process.exitCode = 1;
+  if (o.failOn && shouldFail(finalResults, o.failOn as Severity)) process.exitCode = 1;
 }
 
 main().catch((e) => {

@@ -80,7 +80,7 @@ export async function scanFolder(root: string, o: ScanOptions): Promise<FolderRe
 
   let universal: VulnItem[] = [];
   let universalRan = false;
-  if (wantVulns && projects.length) {
+  if (wantVulns && projects.length && o.universal !== 'none') {
     o.onProgress('running OSV-Scanner / Trivy over the whole folder');
     try {
       const u = await universalScan(root, o.universal);
