@@ -1,13 +1,51 @@
 # StackScanner
 
-A command-line tool that checks your projects for two things:
+**Check many project folders, and the software on your computer, for outdated packages and known security problems. One command, easy tables.**
 
-- **Updates** – which packages and libraries are outdated.
+Created by **Sankalp Singh** ([@sankalpsinghcoder-ai](https://github.com/sankalpsinghcoder-ai)) · Copyright © 2026 Sankalp Singh · Licensed under the [Apache License 2.0](LICENSE)
+
+![Description](./ss.svg)
+
+> ⚠️ **StackScanner is a helper tool, not a guarantee.** Read the [Disclaimer](#disclaimer) before you rely on any result.
+
+---
+
+## Table of contents
+
+- [What it does](#what-it-does)
+- [Features](#features)
+- [What you need](#what-you-need)
+- [Install](#install)
+- [Set up your folder list](#set-up-your-folder-list)
+- [How to use](#how-to-use)
+- [What it checks](#what-it-checks)
+- [Helper tools (installed automatically)](#helper-tools-installed-automatically)
+- [Checking your computer (databases and apps)](#checking-your-computer-databases-and-apps)
+- [Reading the results](#reading-the-results)
+- [Troubleshooting](#troubleshooting)
+- [Limits](#limits)
+- [Security and privacy](#security-and-privacy)
+- [Disclaimer](#disclaimer)
+- [Ownership, attribution and license](#ownership-attribution-and-license)
+- [Third-party software and trademarks](#third-party-software-and-trademarks)
+- [Contributing](#contributing)
+- [For developers](#for-developers)
+
+---
+
+## What it does
+
+StackScanner is a command-line tool that checks three things:
+
+- **Updates** – which packages and libraries in your projects are outdated.
 - **Vulnerabilities** – which packages have known security problems.
+- **Your computer** – which database servers, runtimes and applications are installed, and whether their versions are old or end-of-life.
 
-You write the folders you care about in a text file. depwatch checks them all and shows the result in easy tables.
+You write the folders you care about in a text file. StackScanner checks them all and shows the result in easy tables.
 
-depwatch is **read-only**. It never changes, installs or updates anything in your projects. It only reports.
+StackScanner **does not edit your project files**. It only reports. It writes its own report files, and by default it may download helper tools onto your computer (see [Helper tools](#helper-tools-installed-automatically); you can turn this off).
+
+![SSMain](./ssmain.png)
 
 ---
 
@@ -17,6 +55,8 @@ depwatch is **read-only**. It never changes, installs or updates anything in you
 - Pick where to check: **one folder**, **many folders**, or **all folders** from your list.
 - Give it a parent folder and it finds every project inside automatically.
 - Works with Node.js, Python, Go, Rust and PHP projects.
+- Missing helper tools (OSV-Scanner, pip-audit and others) are installed for you automatically, if you allow it.
+- Checks database servers, runtimes and installed applications on your computer.
 - Shows colored tables, sorted from most serious to least serious.
 - Saves a full report as **JSON** and **Markdown** after every run.
 - Warns you when something could not be scanned, instead of saying "all clear".
@@ -27,15 +67,56 @@ depwatch is **read-only**. It never changes, installs or updates anything in you
 ## What you need
 
 - **Node.js 18.19 or newer** – download from <https://nodejs.org>
+- **Git** – download from <https://git-scm.com>
+- A free **GitHub account** (to fork the project)
 - An internet connection (the update and vulnerability databases are online)
 
-Optional helper tools give better results. See [Optional tools](#optional-tools-recommended).
+Other programs (Python, Go, Rust, PHP) are only needed if you have projects in those languages.
 
 ---
 
 ## Install
 
-Open a terminal in the depwatch folder (the one that contains `package.json`) and run:
+There is only one way to install StackScanner. Follow these steps in order, from getting your own copy to your first scan.
+
+### Step 1 – Install Node.js and Git
+
+- **Node.js 18.19 or newer** – <https://nodejs.org>
+- **Git** – <https://git-scm.com>
+
+Check that both work. Open a terminal (PowerShell on Windows) and run:
+
+```
+node --version
+git --version
+```
+
+Both should print a version number.
+
+### Step 2 – Fork the project on GitHub
+
+A fork is your own copy of the project on your GitHub account.
+
+1. Sign in to <https://github.com> (create a free account if you do not have one).
+2. Open the project page: <https://github.com/sankalpsinghcoder-ai/StackScanner>
+3. Click the **Fork** button at the top right, then click **Create fork**.
+
+You now have your own copy under your own GitHub account.
+
+> If you share or publish your fork, you must keep the `LICENSE` file, the `NOTICE` file and the original author's name. See [Ownership, attribution and license](#ownership-attribution-and-license).
+
+
+### Step 3 – Download your fork to your computer
+
+On the page of **your fork**, click the green **Code** button and copy the **HTTPS** link.
+
+Open a terminal, type `git clone` followed by a space, paste the link, and press Enter. Git creates a new folder and prints its name. Then go into that folder with `cd` followed by the folder name.
+
+You are now inside the StackScanner folder (the one that contains `package.json`).
+
+### Step 4 – Install, build and link
+
+Run these three commands, one after the other:
 
 ```
 npm install
@@ -43,19 +124,55 @@ npm run build
 npm link
 ```
 
-- `npm install` downloads what depwatch needs.
+- `npm install` downloads what StackScanner needs.
 - `npm run build` creates the program in the `dist` folder.
-- `npm link` gives you the `depwatch` command, so you can run it from anywhere.
+- `npm link` gives you the `stackscan` command, so you can run it from anywhere.
 
-You can skip `npm link` and run `npm start` instead, from inside the depwatch folder.
+> Do not move or rename the StackScanner folder after `npm link`. The command points to that exact folder. If you move it, run `npm link` again.
 
-> Do not move or rename the depwatch folder after `npm link`. The command points to that exact folder. If you move it, run `npm link` again.
+### Step 5 – Check that it works
+
+Close the terminal, open a **new** one, and run:
+
+```
+stackscan --version
+```
+
+If it prints a version number, the install worked. If it says the command is not recognized, see [Troubleshooting](#troubleshooting).
+
+### Step 6 – Tell it which folders to check
+
+Run it once:
+
+```
+stackscan
+```
+
+The first time, it creates an example `folders.txt` file and stops. Open `folders.txt`, replace the examples with your own folder paths (one per line), and save. The exact format is explained in [Set up your folder list](#set-up-your-folder-list).
+
+### Step 7 – Run your first scan
+
+```
+stackscan
+```
+
+Use the arrow keys and Enter to choose what to check. Results appear in the terminal, and reports are saved in the `reports` folder. All the options are explained in [How to use](#how-to-use).
+
+### Updating later
+
+To get newer versions of your fork, open your fork on GitHub and click **Sync fork**, then in the StackScanner folder run:
+
+```
+git pull
+npm install
+npm run build
+```
 
 ---
 
 ## Set up your folder list
 
-Create a file named `folders.txt` in the folder where you will run depwatch. Write one folder path on each line:
+Create a file named `folders.txt` in the folder where you will run StackScanner. Write one folder path on each line:
 
 ```
 # Lines that start with # are ignored
@@ -69,9 +186,10 @@ Good to know:
 
 - Quotes around a path are optional.
 - `%USERPROFILE%` style variables and `~` (home folder) work.
-- A path can be **one project** or a **parent folder**. For a parent folder, depwatch looks inside (up to 4 levels deep) and checks every project it finds.
+- A path can be **one project** or a **parent folder**. For a parent folder, StackScanner looks inside (up to 4 levels deep) and checks every project it finds.
 - Folders named `node_modules`, `venv`, `dist`, `build`, `vendor`, `target` and folders starting with a dot are skipped.
-- If `folders.txt` does not exist, depwatch creates an example file and stops, so you can fill it in and run again.
+- If `folders.txt` does not exist, StackScanner creates an example file and stops, so you can fill it in and run again.
+- **Only list folders you own or have permission to scan.**
 
 ---
 
@@ -80,7 +198,7 @@ Good to know:
 ### Interactive mode
 
 ```
-depwatch
+stackscan
 ```
 
 Use the arrow keys and Enter:
@@ -91,13 +209,19 @@ Use the arrow keys and Enter:
 3. Wait for the scan. Results appear in the terminal.
 4. Reports are saved in a `reports` folder.
 
+![mainmenu](./mainmenu.png)
+
+![foldermenu](./foldermenu.png)
+
+
 ### Quick mode (no questions)
 
 ```
-depwatch -m both -a
-depwatch -m vulns -d C:\code\shop C:\code\api
-depwatch -m updates -f D:\lists\my-folders.txt
-depwatch -m vulns -a --fail-on high
+stackscan -m both -a
+stackscan -m vulns -d C:\code\shop C:\code\api
+stackscan -m updates -f D:\lists\my-folders.txt
+stackscan -m vulns -a --fail-on high
+stackscan -m both -a --no-install --no-system
 ```
 
 ### All options
@@ -113,11 +237,13 @@ depwatch -m vulns -a --fail-on high
 | `--fail-on <level>` | Exit with an error code if a vulnerability of this level or worse is found (`critical`, `high`, `medium`, `low`) |
 | `--out <folder>` | Where to save reports. Default: `reports` |
 | `--no-save` | Do not save report files |
+| `--no-install` | Do not download or install any helper tools |
+| `--no-system` | Skip the check of databases and applications on this computer |
 | `--full` | Show all rows. By default each table shows the first 20 |
 | `-V, --version` | Show the version |
 | `-h, --help` | Show help |
 
-`--fail-on` is useful for scheduled jobs. For example, with Windows Task Scheduler you can run depwatch every week and be told when something serious appears.
+`--fail-on` is useful for scheduled jobs. For example, with Windows Task Scheduler you can run StackScanner every week and be told when something serious appears.
 
 ---
 
@@ -135,16 +261,43 @@ On top of that, **OSV-Scanner** or **Trivy** scan every lock file they understan
 
 ---
 
-## Optional tools (recommended)
+## Helper tools (installed automatically)
 
-depwatch tells you at the start which tools it found and which are missing. Nothing breaks if a tool is missing, but that part of the scan is skipped and you are warned.
+StackScanner tells you at the start which helper tools it found. If some are missing, it tries to install them for you, so you do not have to.
 
-| Tool | Why | How to get it |
+| Tool | Why | How StackScanner gets it |
 |---|---|---|
-| **OSV-Scanner** (best choice) | Scans many kinds of lock files in one go | Download from <https://github.com/google/osv-scanner/releases> and put it on your PATH |
-| **Trivy** (alternative) | Same idea, also scans more kinds of files | `scoop install trivy` or `choco install trivy` or <https://trivy.dev> |
-| **pip-audit** | Python vulnerability scan | `pip install pip-audit` |
-| **cargo-audit**, **cargo-outdated** | Rust checks | `cargo install cargo-audit cargo-outdated` |
+| **OSV-Scanner** (best choice) | Scans many kinds of lock files in one go | Downloaded from the official GitHub releases into `~/.stackscan/bin` |
+| **Trivy** (alternative) | Same idea, also scans more kinds of files | Installed with `winget`, `scoop`, `choco` or `brew` if available |
+| **pip-audit** | Python vulnerability scan | Installed with `pipx` or `pip install --user` |
+| **cargo-audit**, **cargo-outdated** | Rust checks | Installed with `cargo install` (only if Cargo is already installed) |
+
+Things to know:
+
+- Language tools such as Node.js, Go, Cargo and Composer are **not** installed for you. If you do not have them, projects in that language are skipped, and you are told.
+- If an install fails, StackScanner carries on and shows a warning instead of stopping.
+- Downloaded programs come from third parties. See [Security and privacy](#security-and-privacy).
+- **Do not want any downloads?** Run with `--no-install`.
+
+![firstscan](./firstscan.png)
+
+
+---
+
+## Checking your computer (databases and apps)
+
+After the folder scan, StackScanner also looks at the software installed on your computer:
+
+- **Database servers and runtimes:** PostgreSQL, MySQL, MariaDB, MongoDB, Redis, SQLite, Nginx, Node.js, Python, PHP, Go and Git. For each one it shows the installed version, whether that version line has reached **end-of-life**, and the newest patch available. Release data comes from [endoflife.date](https://endoflife.date).
+- **Installed applications with updates:** uses your system's own package manager (`winget` on Windows, Homebrew on macOS, `apt` on Debian/Ubuntu).
+
+Important limits of this check:
+
+- It finds software that is on your `PATH` or in the usual install folders (for example `C:\Program Files` and XAMPP). It does not find databases running inside Docker or on other machines.
+- It tells you about **versions and end-of-life dates, not individual security vulnerabilities (CVEs)** for these programs.
+- Only applications known to your package manager are listed.
+
+Skip this step with `--no-system`.
 
 ---
 
@@ -158,7 +311,9 @@ depwatch tells you at the start which tools it found and which are missing. Noth
 
 **Severity levels:** `critical`, `high`, `medium`, `low`, `unknown`. Fix critical and high first. Some tools (like `pip-audit`) do not give a severity, so those show as `unknown`.
 
-**Fixed in** shows the version that removes the problem. For npm it may say `npm audit fix`, which means npm can fix it for you.
+**Fixed in** shows the version that removes the problem. For npm it may say `npm audit fix`, which means npm can fix it for you. Always test before you update.
+
+**Computer check status:** `ok` (supported and up to date), `update` (a newer patch exists), `eol` (no longer supported), `unknown` (could not be checked).
 
 **Warnings.** A yellow `?` or `!` line means some part could not be scanned. Read it, because the list may be incomplete.
 
@@ -166,21 +321,24 @@ depwatch tells you at the start which tools it found and which are missing. Noth
 
 ## Troubleshooting
 
-**"Cannot find module ...\dist\index.js" when running `depwatch`**
-The program was not built, or the link points to an old folder. Inside the depwatch folder run `npm run build`, then fix the link:
+**"Cannot find module ...\dist\index.js" when running `stackscan`**
+The program was not built, or the link points to an old folder. Inside the StackScanner folder run `npm run build`, then fix the link:
 
 ```
-npm unlink -g depwatch
+npm unlink -g stackscan
 npm link
 ```
 
 If `npm link` says `EEXIST: file already exists`, remove the old link first (PowerShell):
 
 ```
-Remove-Item "$env:APPDATA\npm\depwatch","$env:APPDATA\npm\depwatch.cmd","$env:APPDATA\npm\depwatch.ps1" -ErrorAction SilentlyContinue
-Remove-Item "$env:APPDATA\npm\node_modules\depwatch" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$env:APPDATA\npm\stackscan","$env:APPDATA\npm\stackscan.cmd","$env:APPDATA\npm\stackscan.ps1" -ErrorAction SilentlyContinue
+Remove-Item "$env:APPDATA\npm\node_modules\stackscan" -Recurse -Force -ErrorAction SilentlyContinue
 npm link
 ```
+
+**The old `depwatch` command still works**
+That is a leftover link from the old name. Remove it with `npm unlink -g depwatch`.
 
 **It says `folders.txt` was created and then stops**
 That is normal on the first run. Open the file, add your folders, and run again.
@@ -189,10 +347,13 @@ That is normal on the first run. Open the file, add your folders, and run again.
 Check the path is correct. Try a bigger `--depth`, or point to the project folder itself.
 
 **A project is marked "could NOT be scanned"**
-Install OSV-Scanner (or Trivy), and `pip-audit` for Python. For npm projects, make sure a `package-lock.json` exists.
+A helper tool is missing or failed. Run again without `--no-install`, or install OSV-Scanner (or Trivy), and `pip-audit` for Python, yourself. For npm projects, make sure a `package-lock.json` exists.
 
 **"(not installed)" in the Current column**
 The project has no `node_modules` folder. Run `npm install` in that project for exact versions.
+
+**A tool could not be installed automatically**
+Some computers block downloads or need administrator rights. Install the tool by hand from its official website, or ignore the warning if you do not need that part.
 
 **Scan is slow**
 Large folders and first-time database downloads take time. Lower `--depth` or check fewer folders.
@@ -201,10 +362,118 @@ Large folders and first-time database downloads take time. Lower `--depth` or ch
 
 ## Limits
 
-- Database servers installed on your computer (Postgres, MySQL and so on) are not scanned. Only the database libraries in your code are.
+- No tool finds every problem. Results depend on online databases that can be incomplete, delayed or wrong.
 - Python update checks read `requirements*.txt` files with pinned (`==`) versions only.
-- Vulnerability data comes from online databases, so results depend on those databases being up to date.
-- No tool finds every problem. Treat depwatch as a helpful check, not a guarantee.
+- Vulnerability scanning of Go projects, yarn and pnpm lock files and many others needs OSV-Scanner or Trivy.
+- The computer check does not report CVEs and does not see Docker containers or remote servers.
+- The check of installed applications depends on your package manager and can be incomplete.
+- StackScanner does not check your own source code for bugs, secrets, misconfiguration or malware.
+
+---
+
+## Security and privacy
+
+### What StackScanner does on your computer
+
+- **Reads** your project files (such as `package.json`, `package-lock.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `composer.json`) to find packages.
+- **Runs other programs** to do the checks: `npm`, `pip-audit`, `go`, `cargo`, `composer`, `osv-scanner`, `trivy`, `winget`, `brew`, `apt` and similar. Their behaviour is controlled by their makers, not by StackScanner.
+- **Writes** report files into the `reports` folder (or the folder you set with `--out`), and a template `folders.txt` the first time.
+- **Downloads and installs helper tools** unless you use `--no-install`.
+- It does **not** edit, update or delete anything inside your projects.
+
+### Only scan what you trust
+
+Some of the tools StackScanner runs can download packages or build temporary environments (for example, `pip-audit` may create a temporary environment to resolve unpinned Python requirements, and `go` or `cargo` may download modules). Installing or resolving packages from an untrusted project can run code written by someone else. **Only scan projects you own or trust, and only scan folders you have permission to scan.**
+
+### What leaves your computer
+
+StackScanner itself has **no analytics or tracking** and does not upload your files. The tools and services it uses do contact the internet:
+
+| Service | What is sent |
+|---|---|
+| npm registry (via `npm outdated` / `npm audit`) | Package names and versions from your project |
+| PyPI (`pypi.org`) | Names of packages pinned in your `requirements.txt` |
+| OSV.dev (via OSV-Scanner / `pip-audit`) | Package names and versions |
+| endoflife.date | Names of software products (such as `postgresql`) |
+| GitHub | A download request for OSV-Scanner when it is installed |
+| Package managers (`winget`, `brew`, `apt`, `cargo`, `composer`, `go`) | Whatever those tools normally send |
+
+If your package names are secret (for example, private company packages), check what each tool sends before you scan, or use `--no-install --no-system --scanner none` and run only the tools you trust.
+
+### Reports can contain sensitive information
+
+Saved reports list folder paths, package names, versions and known weaknesses of your projects. That is useful information for an attacker. **Do not publish reports, post them in public issues or share them with people you do not trust.** Add `reports/` and `folders.txt` to your `.gitignore` so they are never committed by accident.
+
+### Downloaded helper tools
+
+Automatically downloaded programs are fetched from their official sources over HTTPS, but a download can still be tampered with if the source or your network is compromised. If this matters to you, use `--no-install` and install the tools yourself from the official websites, and verify their checksums.
+
+### Reporting a security problem in StackScanner
+
+Please **do not** open a public issue for a security problem. Use the **Security** tab on the project's GitHub page and choose **Report a vulnerability** (this report is private), or contact the author, Sankalp Singh, through his GitHub profile: <https://github.com/sankalpsinghcoder-ai>. See [SECURITY.md](SECURITY.md). Please give a reasonable amount of time for a fix before you share the problem publicly. This is a personal project, so there is no guaranteed response time.
+
+---
+
+## Disclaimer
+
+**StackScanner is a helper tool. It is not a guarantee, not a security audit, not a compliance certificate, and not professional, legal or security advice.**
+
+- It can **miss** vulnerabilities (false negatives) and can **report** problems that do not affect you (false positives).
+- A result that says "no vulnerabilities found" does **not** mean your software is safe.
+- Its results depend on third-party tools and databases that it does not control and cannot check.
+- Version and end-of-life information is taken from public sources and may be wrong or out of date.
+- You are responsible for reviewing the results, testing before you update anything, and deciding what action to take.
+- Use it only on systems and files you own or have clear permission to check.
+- Use of StackScanner is **at your own risk**.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY AND NON-INFRINGEMENT. TO THE FULLEST EXTENT PERMITTED BY LAW, IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING DIRECT, INDIRECT, INCIDENTAL OR CONSEQUENTIAL DAMAGES, LOSS OF DATA, SECURITY INCIDENTS OR BUSINESS LOSS, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE. See sections 7 and 8 of the [LICENSE](LICENSE) for the full legal text.
+
+This README is documentation, not legal advice.
+
+---
+
+## Ownership, attribution and license
+
+**StackScanner was created by Sankalp Singh. Copyright © 2026 Sankalp Singh. All rights reserved except for the rights given in the license below.**
+
+StackScanner is released under the **[Apache License, Version 2.0](LICENSE)**. In plain words (the [LICENSE](LICENSE) file is what legally counts):
+
+- You may use, copy, change and share it, including for commercial work.
+- **You may not claim that you wrote it.** If you copy, fork, redistribute or build on StackScanner, you must:
+  - keep the copyright notice and the [LICENSE](LICENSE) file;
+  - keep the [NOTICE](NOTICE) file and its attribution to the original author;
+  - clearly mark any files you changed.
+- The license does **not** give you the right to use the name "StackScanner", the command name `stackscan`, or the author's name or logo to suggest that your version is the original or is endorsed by the author (Apache License section 6).
+- Removing the author's name or copyright notice, or presenting this work as your own, is a breach of the license.
+- If you improve it, you do not have to share your changes, but you must still credit the original author.
+
+If you find a copy of StackScanner that hides or removes the original authorship, please tell the author through his GitHub profile (<https://github.com/sankalpsinghcoder-ai>) or the original project page.
+
+> The original and official project is here: <https://github.com/sankalpsinghcoder-ai/StackScanner>
+
+---
+
+## Third-party software and trademarks
+
+StackScanner is **not affiliated with, endorsed by or sponsored by** Google, Aqua Security, npm, GitHub, the Python Software Foundation, endoflife.date, or the makers of any database or software it mentions. All product names, logos and trademarks belong to their owners and are used only to say what StackScanner works with.
+
+StackScanner does not contain the source code of the helper tools. It calls them, or downloads them on your computer, and each one has its own license and terms:
+
+- OSV-Scanner – <https://github.com/google/osv-scanner>
+- Trivy – <https://github.com/aquasecurity/trivy>
+- pip-audit – <https://github.com/pypa/pip-audit>
+- cargo-audit and cargo-outdated – Rust community crates
+- Data from OSV.dev, PyPI, npm, GitHub and endoflife.date is subject to the terms of those services.
+
+StackScanner is built with TypeScript, Node.js, `@clack/prompts`, `commander`, `execa`, `cli-table3` and `picocolors`. See [NOTICE](NOTICE) for details.
+
+---
+
+## Contributing
+
+Bug reports and suggestions are welcome through the project's issue page. Do **not** include secrets, private package names or full scan reports in a public issue.
+
+By sending a pull request, you confirm that you wrote the code (or have the right to share it) and you agree that it is licensed under the same Apache License 2.0 as the rest of the project (Apache License section 5). Your contribution will be credited through the project history.
 
 ---
 
@@ -225,18 +494,17 @@ src/
   detect.ts         finds projects inside folders
   runner.ts         runs the checks for each folder and merges results
   scanners.ts       OSV-Scanner and Trivy support
+  system.ts         checks databases, runtimes and apps on this computer
   report.ts         tables, JSON and Markdown reports
-  tools.ts          checks which helper tools are installed
+  tools.ts          checks and installs helper tools
   exec.ts, util.ts  small helpers
   adapters/         one file per language (npm, pip, go, cargo, composer)
+scripts/
+  gen-adapters.mjs  builds src/adapters/index.ts automatically
 ```
 
-**Adding a new language:** create `src/adapters/<name>.ts` that exports an `Adapter` (with `detect`, `updates` and `vulns`), then add it to the list in `src/adapters/index.ts`.
-
-Built with TypeScript, Node.js, `@clack/prompts`, `commander`, `execa`, `cli-table3` and `picocolors`.
+**Adding a new language:** create `src/adapters/<name>.ts` that exports an `Adapter` (with `detect`, `updates` and `vulns`) named `<name>Adapter`, for example `export const rubyAdapter: Adapter = { ... }`. The next `npm run build` or `npm run dev` registers it automatically. You do not edit `src/adapters/index.ts` by hand (it is generated).
 
 ---
 
-## License
-
-MIT
+**StackScanner** · Created by Sankalp Singh · Copyright © 2026 · Apache License 2.0
