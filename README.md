@@ -4,7 +4,7 @@
 
 Created by **Sankalp Singh** ([@sankalpsinghcoder-ai](https://github.com/sankalpsinghcoder-ai)) · Copyright © 2026 Sankalp Singh · Licensed under the [Apache License 2.0](LICENSE)
 
-![Description](./ss.svg)
+![Description](./assets/ss.svg)
 
 > ⚠️ **StackScanner is a helper tool, not a guarantee.** Read the [Disclaimer](#disclaimer) before you rely on any result.
 
@@ -45,7 +45,7 @@ You write the folders you care about in a text file. StackScanner checks them al
 
 StackScanner **does not edit your project files**. It only reports. It writes its own report files. Only if you say yes to the optional deeper scan at the end of a run, it may download helper tools onto your computer (see [Deeper scan with extra tools](#deeper-scan-with-extra-tools-optional)).
 
-![SSMain](./ssmain.png)
+![SSMain](./assets/ssmain.png)
 
 ---
 
@@ -210,9 +210,9 @@ Use the arrow keys and Enter:
 4. Reports are saved in a `reports` folder.
 5. At the very end, StackScanner asks if you want a **deeper vulnerability scan** with extra tools. Press **Enter** (No) to finish. Choose **Yes** only if you accept that it takes more time and may download tools first. The deeper results are saved as a second report.
 
-![mainmenu](./mainmenu.png)
-![foldermenu](./foldermenu.png)
-![firstscan](./firstscan.png)
+![mainmenu](./assets/mainmenu.png)
+![foldermenu](./assets/foldermenu.png)
+![firstscan](./assets/firstscan.png)
 
 ### Quick mode (no questions)
 
@@ -290,7 +290,7 @@ Things to know:
 - Downloaded programs come from third parties. See [Security and privacy](#security-and-privacy).
 - **Do not want any downloads?** Answer **No**, or run with `--no-deep`. To run the deeper scan with only the tools you already have, use `--no-install`.
 
-> **[image here]** – Screenshot of the end-of-run question and the install progress bars.
+![endofscanquestion](./assets/deepscan.png)
 
 ---
 
@@ -309,8 +309,6 @@ Important limits of this check:
 
 Skip this step with `--no-system`.
 
-> **[image here]** – Screenshot of the "This computer" table.
-
 ---
 
 ## Reading the results
@@ -328,8 +326,6 @@ Skip this step with `--no-system`.
 **Computer check status:** `ok` (supported and up to date), `update` (a newer patch exists), `eol` (no longer supported), `unknown` (could not be checked).
 
 **Warnings.** A yellow `?` or `!` line means some part could not be scanned. Read it, because the list may be incomplete.
-
-> **[image here]** – Screenshot of the saved Markdown report opened in an editor.
 
 ---
 

@@ -7,3 +7,5 @@
 # macOS / Linux examples:
 # ~/projects/my-app
 # /srv/apps
+
+C:\dirscan
