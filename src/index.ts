@@ -42,7 +42,7 @@ function ask<T>(v: T): Exclude<T, symbol> {
 async function main(): Promise<void> {
   const program = new Command();
   program
-    .name('depwatch')
+    .name('stackscan')
     .description('Check many project folders for outdated packages and known vulnerabilities')
     .version(pkg.version)
     .option('-f, --file <path>', 'text file that lists the folders to check', 'folders.txt')
@@ -67,7 +67,7 @@ async function main(): Promise<void> {
   const depth = Number.parseInt(o.depth, 10);
   if (!Number.isInteger(depth) || depth < 0 || depth > 12) bail('--depth must be a number between 0 and 12');
 
-  p.intro(`${pc.bgCyan(pc.black(' depwatch '))} ${pc.dim('dependency update & vulnerability checker')}`);
+  p.intro(`${pc.bgCyan(pc.black(' stackscan '))} ${pc.dim('dependency update & vulnerability checker')}`);
 
   // ---- 1. what to check ---------------------------------------------------
   const mode: Mode =
@@ -96,7 +96,7 @@ async function main(): Promise<void> {
     const cfg = await loadFolders(o.file);
     if (cfg.created) {
       p.log.warn(`${cfg.file} did not exist, so I created a template.`);
-      p.outro('Add your folder paths (one per line) to that file and run depwatch again.');
+      p.outro('Add your folder paths (one per line) to that file and run stackscan again.');
       return;
     }
     if (cfg.invalid.length) {

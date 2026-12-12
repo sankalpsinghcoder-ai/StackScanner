@@ -35,7 +35,7 @@ export async function checkTools(mode: Mode): Promise<ToolStatus[]> {
 }
 
 // ---------- auto-install ----------
-export const BIN_DIR = path.join(os.homedir(), '.depwatch', 'bin');
+export const BIN_DIR = path.join(os.homedir(), '.stackscan', 'bin');
 
 export function addBinToPath(): void {
   const cur = process.env.PATH ?? '';

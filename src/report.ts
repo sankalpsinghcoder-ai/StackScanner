@@ -137,7 +137,7 @@ function stamp(): string {
 const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
 function toMarkdown(results: FolderResult[], mode: Mode): string {
-  const L: string[] = [`# depwatch report`, '', `Generated: ${new Date().toLocaleString()}  `, `Mode: ${mode}`, ''];
+  const L: string[] = [`# stackscan report`, '', `Generated: ${new Date().toLocaleString()}  `, `Mode: ${mode}`, ''];
   for (const r of results) {
     L.push(`## ${r.root}`, '', `Projects: ${r.projects.length}`, '');
     if (mode !== 'vulns') {
@@ -167,7 +167,7 @@ function toMarkdown(results: FolderResult[], mode: Mode): string {
 export async function saveReports(results: FolderResult[], mode: Mode, outDir: string): Promise<string[]> {
   const dir = path.resolve(outDir);
   await mkdir(dir, { recursive: true });
-  const base = path.join(dir, `depwatch-${stamp()}`);
+  const base = path.join(dir, `stackscan-${stamp()}`);
   await writeFile(`${base}.json`, JSON.stringify({ generatedAt: new Date().toISOString(), mode, folders: results }, null, 2));
   await writeFile(`${base}.md`, toMarkdown(results, mode));
   return [`${base}.json`, `${base}.md`];

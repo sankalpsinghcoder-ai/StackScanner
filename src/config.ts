@@ -10,10 +10,10 @@ export interface LoadedFolders {
   invalid: { raw: string; reason: string }[];
 }
 
-const TEMPLATE = `# depwatch - folders to check, one path per line.
+const TEMPLATE = `# stackscan - folders to check, one path per line.
 # Lines starting with # are ignored. Quotes around paths are optional.
 # You can list a single project or a parent folder containing many projects
-# (depwatch searches inside each folder for supported projects).
+# (stackscan searches inside each folder for supported projects).
 #
 # Windows examples:
 # C:\\Users\\you\\projects\\my-app
