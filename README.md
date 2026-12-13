@@ -1,12 +1,8 @@
-# StackScanner
-
-**Check many project folders, and the software on your computer, for outdated packages and known security problems. One command, easy tables.**
-
-Created by **Sankalp Singh** ([@sankalpsinghcoder-ai](https://github.com/sankalpsinghcoder-ai)) · Copyright © 2026 Sankalp Singh · Licensed under the [Apache License 2.0](LICENSE)
-
 ![Description](./assets/ss.svg)
 
-> ⚠️ **StackScanner is a helper tool, not a guarantee.** Read the [Disclaimer](#disclaimer) before you rely on any result.
+**Check many project folders, and the software on your computer, for outdated packages and known security problems.**
+
+Created by **Sankalp Singh** ([@sankalpsinghcoder-ai](https://github.com/sankalpsinghcoder-ai)) · Copyright © 2026 Sankalp Singh · Licensed under the [Apache License 2.0](LICENSE)
 
 ---
 
